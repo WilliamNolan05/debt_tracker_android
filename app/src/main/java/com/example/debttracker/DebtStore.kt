@@ -6,4 +6,5 @@ interface DebtStore {
     fun create(debt: Debt)
     fun update(debt: Debt): Boolean
     fun delete(id: Long): Boolean
+    fun deleteAll()
 }
