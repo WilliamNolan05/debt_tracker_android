@@ -1,6 +1,9 @@
 package com.example.debttracker
 
+import android.net.Uri
 import android.os.Bundle
+import android.widget.ImageView
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -20,6 +23,9 @@ class AddEditDebtActivity : AppCompatActivity() {
     private lateinit var amountInput: EditText
     private lateinit var revtagInput: EditText
     private lateinit var dueDateButton: Button
+    private lateinit var imagePreview: ImageView
+
+    private var selectedImageUri: Uri? = null
 
     private var dueDate: String = ""
     private var editingId: Long? = null
@@ -47,6 +53,31 @@ class AddEditDebtActivity : AppCompatActivity() {
             findViewById(R.id.revtagInput)
         dueDateButton =
             findViewById(R.id.dueDateButton)
+        imagePreview =
+            findViewById(R.id.imagePreview)
+
+        // Opens the system file picker; the result comes back to this lambda
+        val imagePicker =
+            registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+                if (uri != null) {
+                    // Keep read access to the image after the app restarts, when supported
+                    try {
+                        contentResolver.takePersistableUriPermission(
+                            uri,
+                            android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                        )
+                    } catch (_: SecurityException) {
+                        // Some providers may not grant persistable access
+                    }
+
+                    selectedImageUri = uri
+                    imagePreview.setImageURI(uri)
+                }
+            }
+
+        findViewById<Button>(R.id.imagePickButton).setOnClickListener {
+            imagePicker.launch(arrayOf("image/*"))
+        }
 
         val saveButton =
             findViewById<Button>(R.id.saveButton)
@@ -91,74 +122,55 @@ class AddEditDebtActivity : AppCompatActivity() {
             amountInput.setText(debt.amount.toString())
             revtagInput.setText(debt.revtag)
             dueDate = debt.dueDate
+
+            selectedImageUri = debt.imageUri?.let { Uri.parse(it) }
+
+            if (selectedImageUri != null) {
+                imagePreview.setImageURI(selectedImageUri)
+            } else {
+                imagePreview.setImageResource(android.R.drawable.ic_menu_gallery)
+            }
         if (dueDate.isNotEmpty()) {
             dueDateButton.text = "Due: $dueDate"
         }
         }
 
     private fun saveDebt() {
-        val name =
-            nameInput.text.toString().trim()
-
-        val reason =
-            reasonInput.text.toString().trim()
-
-        if (name.isEmpty()) {
-            nameInput.error = "Name is required"
-            return
-        }
-
-        val amount =
-            amountInput.text.toString().toDoubleOrNull()
-
-        if (amount == null || amount <= 0) {
-            amountInput.error = "Enter a valid number"
-            return
-        }
-
-
         var revtag =
             revtagInput.text.toString().trim()
 
         if (revtag.isNotEmpty() && !revtag.startsWith("@")) revtag = "@$revtag"
 
-        if (editingId == null){
-
+        try {
             val debt = Debt(
-                name = name,
-                reason = reason,
-                amount = amount,
+                id = editingId ?: 0L,
+                name = nameInput.text.toString().trim(),
+                reason = reasonInput.text.toString().trim(),
+                // an empty or invalid amount becomes NaN, which validate() rejects
+                amount = amountInput.text.toString().toDoubleOrNull() ?: Double.NaN,
                 revtag = revtag,
-                dueDate = dueDate
+                dueDate = dueDate,
+                imageUri = selectedImageUri?.toString()
             )
 
-            AppData.debts.create(debt)
+            debt.validate()
 
+            if (editingId == null) {
+                AppData.debts.create(debt)
+                Toast.makeText(this, "Debt Created", Toast.LENGTH_SHORT).show()
+            } else {
+                AppData.debts.update(debt)
+                Toast.makeText(this, "Debt Updated", Toast.LENGTH_SHORT).show()
+            }
+
+            finish()
+        } catch (e: IllegalArgumentException) {
             Toast.makeText(
                 this,
-                "Debt Created",
-                Toast.LENGTH_SHORT
-            ).show()
-        } else {
-            val debt = Debt(
-                id = editingId!!,
-                name = name,
-                reason = reason,
-                amount = amount,
-                revtag = revtag,
-                dueDate = dueDate
-            )
-
-            AppData.debts.update(debt)
-
-            Toast.makeText(
-                this,
-                "Debt Updated",
-                Toast.LENGTH_SHORT
+                e.message ?: "Please check the entered values.",
+                Toast.LENGTH_LONG
             ).show()
         }
-
-        finish()
     }
 
     private fun pickDueDate() {

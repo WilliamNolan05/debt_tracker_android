@@ -28,18 +28,22 @@ class DebtJSONStore(private val file: File) : DebtStore {
     }
 
     override fun create(debt: Debt) {
+        debt.validate()
         debt.id = lastId.incrementAndGet()
         debts.add(debt)
         save()
     }
 
     override fun update(debt: Debt): Boolean {
+        debt.validate()
+
         val foundDebt = findOne(debt.id) ?: return false
         foundDebt.name = debt.name
         foundDebt.reason = debt.reason
         foundDebt.amount = debt.amount
         foundDebt.revtag = debt.revtag
         foundDebt.dueDate = debt.dueDate
+        foundDebt.imageUri = debt.imageUri
         save()
         return true
     }
