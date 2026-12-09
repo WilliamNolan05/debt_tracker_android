@@ -6,4 +6,11 @@
     </style>
 
     <style name="Theme.DebtTracker" parent="Base.Theme.DebtTracker" />
+
+    <!-- Shown while the app starts, then swapped for the normal theme -->
+    <style name="Theme.DebtTracker.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_banknote</item>
+        <item name="postSplashScreenTheme">@style/Theme.DebtTracker</item>
+    </style>
 </resources>
