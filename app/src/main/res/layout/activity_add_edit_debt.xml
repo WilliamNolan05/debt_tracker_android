@@ -67,6 +67,22 @@
                 android:layout_height="wrap_content"
                 android:text="Pick due date (optional)" />
 
+            <ImageView
+                android:id="@+id/imagePreview"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="16dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="Receipt image"
+                android:scaleType="centerCrop"
+                android:src="@android:drawable/ic_menu_gallery" />
+
+            <Button
+                android:id="@+id/imagePickButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Choose image (optional)" />
+
             <Button
                 android:id="@+id/saveButton"
                 android:layout_width="match_parent"

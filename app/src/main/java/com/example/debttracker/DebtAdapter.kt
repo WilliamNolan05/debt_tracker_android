@@ -1,9 +1,11 @@
 package com.example.debttracker
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
@@ -15,6 +17,9 @@ class DebtAdapter(
 
     class DebtViewHolder(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
+
+        val debtImage: ImageView =
+            itemView.findViewById(R.id.debtImage)
 
         val nameText: TextView =
             itemView.findViewById(R.id.nameText)
@@ -68,6 +73,15 @@ class DebtAdapter(
 
         holder.dueDateText.text =
             if (debt.dueDate.isEmpty()) "No due date" else "Due: ${debt.dueDate}"
+
+        // each row shows its own debt's image (not the one picked on the form)
+        val imageUri = debt.imageUri?.let { Uri.parse(it) }
+
+        if (imageUri != null) {
+            holder.debtImage.setImageURI(imageUri)
+        } else {
+            holder.debtImage.setImageResource(android.R.drawable.ic_menu_gallery)
+        }
 
         holder.editButton.setOnClickListener {
             onEdit(debt)

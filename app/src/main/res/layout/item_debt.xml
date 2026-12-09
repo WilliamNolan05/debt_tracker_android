@@ -5,6 +5,14 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <ImageView
+        android:id="@+id/debtImage"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:contentDescription="Receipt image"
+        android:scaleType="centerCrop"
+        android:src="@android:drawable/ic_menu_gallery" />
+
     <TextView
         android:id="@+id/nameText"
         android:layout_width="match_parent"
