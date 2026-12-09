@@ -8,7 +8,9 @@ import androidx.core.view.WindowInsetsCompat
 import android.content.Intent
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import android.widget.Button
 import android.widget.EditText
+import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -59,6 +61,10 @@ class DebtListActivity : AppCompatActivity() {
         searchInput.doAfterTextChanged {
             showDebts()
         }
+
+        findViewById<Button>(R.id.deleteAllButton).setOnClickListener {
+            deleteAllDebts()
+        }
     }
 
     override fun onResume() {
@@ -85,6 +91,25 @@ class DebtListActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Delete") { _, _ ->
                 AppData.debts.delete(debt.id)
+                showDebts()
+            }
+            .show()
+    }
+
+    private fun deleteAllDebts() {
+        val count = AppData.debts.findAll().size
+
+        if (count == 0) {
+            Toast.makeText(this, "There are no debts to delete", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete all debts?")
+            .setMessage("This deletes all $count debts and cannot be undone.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Delete all") { _, _ ->
+                AppData.debts.deleteAll()
                 showDebts()
             }
             .show()

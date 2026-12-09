@@ -55,6 +55,11 @@ class DebtJSONStore(private val file: File) : DebtStore {
         return true
     }
 
+    override fun deleteAll() {
+        debts.clear()
+        save()
+    }
+
     private fun load() {
         if (!file.exists()) return
 

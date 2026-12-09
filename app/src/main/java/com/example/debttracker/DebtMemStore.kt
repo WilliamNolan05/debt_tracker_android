@@ -38,6 +38,10 @@ class DebtMemStore : DebtStore{
         }
     }
 
+    override fun deleteAll() {
+        debts.clear()
+    }
+
     override fun findOne(id: Long): Debt? {
         return debts.find {d -> d.id == id}
     }
